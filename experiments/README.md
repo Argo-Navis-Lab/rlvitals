@@ -50,3 +50,12 @@ Kaggle's T4 x2 runs two at once, one on each GPU. In place of the pilot's run ce
     !CUDA_VISIBLE_DEVICES=0 python experiments/pilot.py --fault lr --seed 1 --out /kaggle/working/lr-s1 > /kaggle/working/lr-s1.txt 2>&1 & CUDA_VISIBLE_DEVICES=1 python experiments/pilot.py --fault fp16 --seed 1 --out /kaggle/working/fp16-s1 > /kaggle/working/fp16-s1.txt 2>&1; wait
 
 Each run's printed output goes to its own .txt file beside its folder.
+
+
+## The labels (label.py)
+
+Each run's visible failure step V and whether rlvitals caught the fault first, by the plan's
+rules. It needs only rlvitals, so it runs on the Mac, on a run's metrics.jsonl or its printed
+.txt (named FAULT-sSEED.txt or healthy-sSEED.txt):
+
+    uv run python experiments/label.py ~/Downloads/lr-s1.txt ~/Downloads/fp16-s1.txt
