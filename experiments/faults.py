@@ -3,7 +3,7 @@
 lr          the learning rate jumps LR_FACTOR times
 unclipped   gradient clipping off and the learning rate UNCLIPPED_LR_FACTOR times
 reward      the reward function returns 0 for every completion (a broken answer parser)
-temperature generation samples at LOW_TEMPERATURE; the training pass keeps 1, which TRL fixes
+temperature generation samples at HIGH_TEMPERATURE; the training pass keeps 1, which TRL fixes
             when the trainer is built
 fp16        a middle layer's MLP input grows GROWTH times a step in the training pass, until
             float16 overflows
@@ -19,7 +19,7 @@ from transformers import TrainerCallback
 ONSET = 60
 LR_FACTOR = 100.0
 UNCLIPPED_LR_FACTOR = 10.0
-LOW_TEMPERATURE = 0.1
+HIGH_TEMPERATURE = 1.5  # p8s3: 0.1 was silent (near-greedy sampling raised the reward)
 GROWTH = 1.1
 FAULTS = ("lr", "unclipped", "reward", "temperature", "fp16")
 
@@ -71,7 +71,7 @@ class Fault(TrainerCallback):
         if self.name == "unclipped":
             args.max_grad_norm = 0.0  # the Trainer clips only when it is above 0
         elif self.name == "temperature":
-            self.trainer.generation_config.temperature = LOW_TEMPERATURE
+            self.trainer.generation_config.temperature = HIGH_TEMPERATURE
         elif self.name == "fp16":
             layers = model.model.layers
             norm = layers[len(layers) // 2].post_attention_layernorm

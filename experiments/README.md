@@ -39,10 +39,10 @@ The same run with `--fault NAME`: from step 60 (`--onset`) to the end, one fault
 | lr | the learning rate is 100 times higher (1e-4) |
 | unclipped | gradient clipping is off and the learning rate is 10 times higher (1e-5) |
 | reward | the reward function returns 0 for every completion |
-| temperature | generation samples at temperature 0.1 (the training pass keeps 1) |
+| temperature | generation samples at temperature 1.5 (the training pass keeps 1) |
 | fp16 | a middle layer's MLP input grows 1.1 times a step in the training pass, until float16 overflows |
 
-The strengths are guesses until the development runs; they are fixed before any held-out run.
+Temperature started at 0.1: on seed 1 the reward rose instead of falling, so it is 1.5 (p8s3).
 Development runs use seeds 1 and 2, held-out runs seeds 3 to 5 (healthy ones 3 to 6).
 
 Kaggle's T4 x2 runs two at once, one on each GPU. In place of the pilot's run cell:
