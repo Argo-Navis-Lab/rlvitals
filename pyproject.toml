@@ -8,6 +8,24 @@ license-files = ["LICENSE"]
 authors = [{ name = "Soheil Sanati Moutaban" }]
 requires-python = ">=3.10"
 dependencies = []
+keywords = ["reinforcement learning", "rlhf", "grpo", "trl", "llm", "monitoring", "training"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Typing :: Typed",
+]
+
+[project.urls]
+Homepage = "https://github.com/Argo-Navis-Lab/rlvitals"
+Source = "https://github.com/Argo-Navis-Lab/rlvitals"
+Issues = "https://github.com/Argo-Navis-Lab/rlvitals/issues"
 
 [project.scripts]
 rlvitals = "rlvitals.cli:main"
@@ -47,3 +65,6 @@ typeCheckingMode = "strict"
 pythonVersion = "3.10"
 venvPath = "."
 venv = ".venv"
+
+[tool.hatch.build.targets.sdist]
+include = ["src", "tests", "README.md", "LICENSE", "pyproject.toml"]
