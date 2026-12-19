@@ -96,3 +96,17 @@ Frozen: **both, threshold 10**, rlvitals' defaults from p9s2 on:
   silences that single value, and it costs unclipped-s2 five steps of lead.
 
 The held-out runs allow 8 false alarms (5 per 1000 of 4 x 200 + 15 x 59 healthy steps).
+
+
+## The held-out runs (kaggle/, score.py)
+
+P10 runs the 19 held-out runs once, with the setting frozen in p9s2: the five faults on seeds 3
+to 5, and healthy runs on seeds 3 to 6. Two notebooks, each pinned to p9s2's commit, run them two
+at a time on Kaggle's T4 x2, about 5 hours each: kaggle/heldout-a.ipynb (10 runs) and
+kaggle/heldout-b.ipynb (9). On Kaggle: Create -> Import Notebook, the file; Settings:
+Accelerator GPU T4 x2, Internet on; Save Version -> Save & Run All (Commit). The version's
+Output then holds heldout-a.tar.gz (or -b), every run's .txt and folder.
+
+score.py scores them, once, by the four criteria; it refuses a development run:
+
+    uv run python experiments/score.py ~/Downloads/rlvitals-p10/*.txt
