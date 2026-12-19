@@ -42,6 +42,7 @@ The same run with `--fault NAME`: from step 60 (`--onset`) to the end, one fault
 | temperature | generation samples at temperature 1.5 (the training pass keeps 1) |
 | fp16 | a middle layer's MLP input grows 1.1 times a step in the training pass, until float16 overflows |
 
+The strengths are guesses until the development runs; they are fixed before any held-out run.
 Temperature started at 0.1: on seed 1 the reward rose instead of falling, so it is 1.5 (p8s3).
 Development runs use seeds 1 and 2, held-out runs seeds 3 to 5 (healthy ones 3 to 6).
 
@@ -59,3 +60,12 @@ rules. It needs only rlvitals, so it runs on the Mac, on a run's metrics.jsonl o
 .txt (named FAULT-sSEED.txt or healthy-sSEED.txt):
 
     uv run python experiments/label.py ~/Downloads/lr-s1.txt ~/Downloads/fp16-s1.txt
+
+## The bench (tune.py)
+
+P9 tunes the detectors on the development runs only: seeds 1 and 2, and the pilot as healthy-s0
+(not held-out; it ran the same healthy settings). The bench replays them under each candidate
+setting and checks the plan's four pass criteria. The setting it picks is frozen before any
+held-out run is scored:
+
+    uv run python experiments/tune.py ~/Downloads/rlvitals-p8/*.txt

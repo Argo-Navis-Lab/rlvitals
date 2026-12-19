@@ -17,11 +17,12 @@ import ast
 import math
 import re
 import statistics
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from rlvitals.monitor import Event
+from rlvitals.monitor import Event, Monitor
 from rlvitals.replay import Record, read_log, replay
 from rlvitals.watch import TRL_NAMES, Watch
 
@@ -79,14 +80,14 @@ def failure_step(records: list[Record], onset: int) -> int | None:
     return None
 
 
-def label(path: Path, onset: int = ONSET) -> Label:
+def label(path: Path, onset: int = ONSET, monitor: Callable[[], Monitor] = Monitor) -> Label:
     run = run_name(path)
     kind = run.rsplit("-s", 1)[0]
     if kind not in KINDS:
         raise ValueError(f"{path}: run {run!r} is not FAULT-sSEED or healthy-sSEED")
     fault = None if kind == "healthy" else kind
     records = printed(path) if path.suffix == ".txt" else read_log(path)
-    events = replay(records, Watch(TRL_NAMES, hooks=()))
+    events = replay(records, Watch(TRL_NAMES, hooks=(), monitor=monitor()))
     healthy: list[Event] = [e for e in events if fault is None or e.step < onset]
     after = [e.step for e in events if fault is not None and e.step >= onset]
     return Label(
