@@ -52,7 +52,7 @@ def to_event(detector: str, finding: Finding) -> Event:
 
 
 class Monitor:
-    """Runs a spike, a divergence and a collapse detector (ScaleLab's numbers unless given
+    """Runs a spike, a divergence and a collapse detector (P9's numbers unless given
     others) on each step's metric values. A detector keeps finding a problem while it lasts (a
     lasting jump is a spike for 100 steps), so an event marks only where a finding starts: a
     (detector, metric) not found at the step before. A finding stays found through steps that

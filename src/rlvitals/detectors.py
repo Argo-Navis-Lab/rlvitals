@@ -19,10 +19,11 @@ KL = "kl"  # the policy's KL divergence from its reference
 ENTROPY = "entropy"  # nats per answer token
 FLAT_GROUPS = "flat_groups"  # the share of groups whose samples all got the same reward
 
-# What the spike detector watches, and how (ScaleLab m2s33's numbers).
-SPIKE_METRICS = (LOSS, GRAD_NORM, KL)
+# What the spike detector watches, and how: ScaleLab m2s33's window, with P9's metrics and
+# threshold, tuned on the development runs (p9s2; see experiments/README.md).
+SPIKE_METRICS = (LOSS, GRAD_NORM, KL, ENTROPY)  # p9s2: entropy too, a policy suddenly sampling wide
 SPIKE_WINDOW = 200  # each value is judged against its metric's last 200 values
-SPIKE_THRESHOLD = 6.0  # a spike lies more than 6 standard deviations from their median
+SPIKE_THRESHOLD = 10.0  # p9s2: 6 in ScaleLab, but a healthy GRPO run's kl strays up to 13
 SPIKE_MIN_HISTORY = 50  # fewer values than this say too little to judge by
 MAD_TO_STD = 1.4826  # a normal distribution's standard deviation is 1.4826 times its MAD
 
@@ -145,8 +146,8 @@ class DivergenceDetector:
         return divergences
 
 
-# What the collapse detector watches, and how (ScaleLab m2s34's numbers).
-COLLAPSE_WINDOW = 20  # each metric's mean over its last 20 values is judged: one step is noisy
+# What the collapse detector watches, and how: ScaleLab m2s34's limits, with P9's window (p9s2).
+COLLAPSE_WINDOW = 5  # each metric's mean over its last 5 values is judged: one step is noisy
 ENTROPY_FLOOR = 0.01  # nats per answer token: a group's samples are then mostly copies
 FLAT_GROUPS_LIMIT = 0.9  # above it, next to no group's samples got different rewards
 
@@ -168,8 +169,11 @@ class CollapseDetector:
     tokens) are the same with probability at least e^-H, 64% for 45 tokens at 0.01. Flat
     groups above `flat_groups_limit` mean nearly every group's rewards are all equal, so their
     advantages are 0 and a step learns next to nothing. Means, not single steps: 64 groups
-    measure a step's flat share with a standard deviation of about 0.045 (at 0.85), 20
-    steps' mean with about 0.01. No verdict until a window is full; values that are not
+    measure a step's flat share with a standard deviation of about 0.045 (at 0.85), 5 steps'
+    mean with about 0.02. Five, not ScaleLab's 20: a reward that has broken makes every group
+    flat at once, and 20 steps found it only after the run had visibly failed (p9s2). The
+    price: a run whose groups are flat 85% of the time warns now and then, when it is
+    learning from only 15% of them. No verdict until a window is full; values that are not
     finite are not kept; a missing metric is skipped."""
 
     def __init__(

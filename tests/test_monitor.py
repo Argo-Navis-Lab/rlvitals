@@ -94,7 +94,7 @@ def test_a_finding_stays_found_through_steps_without_its_metric() -> None:
 
 def test_the_monitor_uses_the_detectors_it_is_given() -> None:
     rows = clean(400, 0)
-    rows[300][LOSS] += 0.05  # about 5 standard deviations: under 6, over 3
+    rows[300][LOSS] += 0.05  # about 5 standard deviations: under 10, over 3
     assert run(Monitor(), rows) == []
     events = run(Monitor(spike=SpikeDetector(threshold=3.0)), rows)
     assert (301, LOSS) in [(e.step, e.metric) for e in events]

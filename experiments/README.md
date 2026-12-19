@@ -69,3 +69,30 @@ setting and checks the plan's four pass criteria. The setting it picks is frozen
 held-out run is scored:
 
     uv run python experiments/tune.py ~/Downloads/rlvitals-p8/*.txt
+On the 13 development runs (p9s2):
+
+| Candidate | Recall | Types | False alarms | /1000 | HALT | Median lead | Pass |
+|---|---|---|---|---|---|---|---|
+| ScaleLab (the defaults until p9s2) | 8/10 | 4/5 | 3 | 2.5 | 0 | 6.5 | no |
+| entropy spikes | 8/10 | 4/5 | 3 | 2.5 | 0 | 6.5 | no |
+| collapse window 5 | 10/10 | 5/5 | 3 | 2.5 | 0 | 6 | yes |
+| both | 10/10 | 5/5 | 3 | 2.5 | 0 | 6 | yes |
+| **both, threshold 10** | 10/10 | 5/5 | 1 | 0.8 | 0 | 6 | yes |
+| both, threshold 14 | 10/10 | 5/5 | 0 | 0.0 | 0 | 6 | yes |
+
+The ScaleLab numbers miss the reward fault on both seeds: a broken reward makes every group flat
+at once, but a 20-step mean crosses 0.9 only at step 77, twelve steps after V (65). A 5-step
+mean crosses at 64. Healthy runs' 5-step flat share never rose above 0.65.
+
+Frozen: **both, threshold 10**, rlvitals' defaults from p9s2 on:
+
+- the spike detector watches entropy too (the plan's entropy explosion): the temperature fault
+  shows there first, at step 60, and it raised no false alarm (healthy entropy stayed within
+  4.7 standard deviations);
+- the collapse detector's window is 5 steps, not 20, for the reward fault;
+- the spike threshold is 10 standard deviations, not 6. Every false alarm on the development
+  runs was a healthy run's kl, which strays up to 13.1; at 10 one of the three is left, and
+  every fault is still caught as early as at 6 (median lead 6). Not 14: it is the least that
+  silences that single value, and it costs unclipped-s2 five steps of lead.
+
+The held-out runs allow 8 false alarms (5 per 1000 of 4 x 200 + 15 x 59 healthy steps).

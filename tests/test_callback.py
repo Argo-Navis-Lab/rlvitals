@@ -58,7 +58,7 @@ def test_trls_flat_groups_are_read_as_flat_groups(tmp_path: Path) -> None:
     seen: list[Event] = []
     callback = RLVitalsCallback(hooks=(seen.append,))
     train(callback, logs, tmp_path)
-    assert [(e.step, e.detector, e.metric) for e in seen] == [(690, "collapse", "flat_groups")]
+    assert [(e.step, e.detector, e.metric) for e in seen] == [(550, "collapse", "flat_groups")]
     assert seen == callback.events
 
 

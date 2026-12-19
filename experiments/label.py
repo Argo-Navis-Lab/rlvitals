@@ -4,13 +4,13 @@
 
 A LOG is a run's metrics.jsonl or its printed output (the .txt beside it); its run's name,
 FAULT-sSEED or healthy-sSEED, is the .txt's name or the metrics.jsonl's folder. Each log is
-replayed through rlvitals with TRL's names and the default thresholds. The rules are the plan's
-(decision 4): V is the first step from the onset on where loss or grad_norm is NaN or infinite,
-or where the reward's 10-step trailing mean falls below half its mean over the 20 steps that
-end at the onset (41 to 60). A fault is caught when the first alert from the onset on falls at
-V or before; its lead is V minus that step. A fault run with no V is silent. Every step of a
-healthy run, and every step of a fault run before the onset, is healthy: any alert there is a
-false alarm."""
+replayed through rlvitals with TRL's names and its defaults, frozen in p9s2. The rules are the
+plan's (decision 4): V is the first step from the onset on where loss or grad_norm is NaN or
+infinite, or where the reward's 10-step trailing mean falls below half its mean over the 20
+steps that end at the onset (41 to 60). A fault is caught when the first alert from the onset on
+falls at V or before; its lead is V minus that step. A fault run with no V is silent. Every step
+of a healthy run, and every step of a fault run before the onset, is healthy: any alert there is
+a false alarm."""
 
 import argparse
 import ast

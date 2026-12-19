@@ -55,10 +55,10 @@ def test_the_median_the_mad_and_the_robust_z_by_hand() -> None:
     assert robust_z(20.0, 12.0, 1.0) == pytest.approx(8 / 1.4826)
     assert robust_z(4.0, 12.0, 1.0) == pytest.approx(-8 / 1.4826)
     quiet = SpikeDetector()
-    assert feed(quiet, [*STEADY, 20.0]) == []  # z = 5.40: inside the threshold
+    assert feed(quiet, [*STEADY, 26.0]) == []  # z = 9.44: inside the threshold
     loud = SpikeDetector()
-    [spike] = feed(loud, [*STEADY, 21.0])  # z = 6.07: beyond it
-    assert spike == Spike(SPIKE_MIN_HISTORY + 1, LOSS, 21.0, 12.0, 1.0, 9 / MAD_TO_STD)
+    [spike] = feed(loud, [*STEADY, 27.0])  # z = 10.12: beyond it
+    assert spike == Spike(SPIKE_MIN_HISTORY + 1, LOSS, 27.0, 12.0, 1.0, 15 / MAD_TO_STD)
 
 
 def test_the_mad_times_its_constant_estimates_a_normal_standard_deviation() -> None:
@@ -94,7 +94,7 @@ def test_a_lasting_jump_is_a_spike_for_half_a_window_then_the_new_normal() -> No
 def test_no_verdict_before_enough_history_nor_without_spread() -> None:
     assert feed(SpikeDetector(), [*STEADY[:-1], 1000.0]) == []  # one value short
     assert feed(SpikeDetector(), [1.0] * 100 + [2.0]) == []  # MAD 0: no yardstick
-    assert len(feed(SpikeDetector(), [1.0, 3.0] * 25 + [12.0])) == 1  # MAD 1: z = 6.75
+    assert len(feed(SpikeDetector(), [1.0, 3.0] * 25 + [17.0])) == 1  # MAD 1: z = 10.12
 
 
 def test_each_metric_has_its_own_window_and_unusable_values_are_skipped() -> None:
@@ -103,13 +103,15 @@ def test_each_metric_has_its_own_window_and_unusable_values_are_skipped() -> Non
         assert detector.check(step, {LOSS: value, GRAD_NORM: value, "length_max": 1}) == []
     assert detector.check(51, {LOSS: math.nan, GRAD_NORM: math.inf}) == []  # judged by no one
     assert detector.check(52, {}) == []  # e.g. kl without a reference model
-    assert [len(window) for window in detector.windows.values()] == [SPIKE_MIN_HISTORY] * 2 + [0]
+    assert [len(window) for window in detector.windows.values()] == [SPIKE_MIN_HISTORY] * 2 + [
+        0
+    ] * 2
     [spike] = detector.check(53, {LOSS: 12.0, GRAD_NORM: 50.0})
     assert (spike.metric, spike.value) == (GRAD_NORM, 50.0)
     for step in range(54, 1000):
         detector.check(step, {LOSS: 12.0})
     assert len(detector.windows[LOSS]) == SPIKE_WINDOW  # its last 200 values only
-    assert list(detector.windows) == [LOSS, GRAD_NORM, KL]
+    assert list(detector.windows) == [LOSS, GRAD_NORM, KL, ENTROPY]
 
 
 FAST = [math.exp(0.03 * step) for step in range(1, DIVERGENCE_WINDOW + 1)]  # e-fold in 33
@@ -189,7 +191,7 @@ def collapse(detector: CollapseDetector, rows: list[dict[str, float]]) -> list[C
 
 
 def learning(
-    steps: int, seed: int, flat: float = 0.85, entropy: float = 0.12
+    steps: int, seed: int, flat: float = 0.8, entropy: float = 0.12
 ) -> list[dict[str, float]]:
     """A policy's steps: each step's flat share counted over 64 groups, each one flat with
     probability `flat`, and its entropy off by up to 10% either way."""
@@ -229,8 +231,8 @@ def test_a_policy_that_stops_exploring_is_found(seed: int) -> None:
     found = collapse(CollapseDetector(), rows)
     entropy = [collapse.step for collapse in found if collapse.metric == ENTROPY]
     flat = [collapse.step for collapse in found if collapse.metric == FLAT_GROUPS]
-    assert entropy == list(range(219, 401))  # 19 values of 0.004 and one of 0.12: below 0.01
-    assert 205 <= flat[0] <= 215  # some 9 steps in: (9 * 0.97 + 11 * 0.85) / 20 > 0.9
+    assert entropy == list(range(205, 401))  # 5 values of 0.004: below 0.01; 4 and 0.12 are not
+    assert 202 <= flat[0] <= 206  # some 3 steps in: (3 * 0.97 + 2 * 0.8) / 5 > 0.9
     assert flat == list(range(flat[0], 401))
 
 

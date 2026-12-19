@@ -47,4 +47,4 @@ def test_trl_names_read_trls_flat_groups(
     assert main(["replay", str(path), "--trl"]) == 0
     out, err = capsys.readouterr()
     assert out == "30 steps, 1 events (0 HALT, 0 SNAPSHOT, 1 WARN)\n"
-    assert err.startswith("rlvitals: step 19: WARN, collapse in flat_groups (mean 0.95, limit 0.9)")
+    assert err.startswith("rlvitals: step 4: WARN, collapse in flat_groups (mean 0.95, limit 0.9)")
